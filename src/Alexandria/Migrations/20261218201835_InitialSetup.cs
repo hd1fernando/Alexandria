@@ -6,7 +6,7 @@ namespace Alexandria.Migrations;
 /// Migration inicial de exemplo para validar a configuração do FluentMigrator.
 /// Cria uma tabela simples para verificar se as migrations estão funcionando corretamente.
 /// </summary>
-[Migration(20250101000000)]
+[Migration(20261218201835, "Cria a tabela MigrationLog")]
 public class InitialSetup : Migration
 {
     public override void Up()

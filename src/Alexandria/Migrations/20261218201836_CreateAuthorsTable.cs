@@ -2,7 +2,7 @@ using FluentMigrator;
 
 namespace Alexandria.Migrations;
 
-[Migration(20250101000001)]
+[Migration(20261218201836, "Cria a tabela Authors")]
 public class CreateAuthorsTable : Migration
 {
     public override void Up()

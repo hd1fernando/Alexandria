@@ -103,12 +103,14 @@ Também é possível usar placeholders `${VAR}` na connection string em `appsett
 
 As migrations são gerenciadas pelo **FluentMigrator** e executadas automaticamente quando `Database:RunMigrationsOnStartup` está habilitado (padrão em Development).
 
+Cada migration usa um timestamp UTC de 14 dígitos (`date -u +%Y%m%d%H%M%S`) como versão e no nome do arquivo, além de uma descrição em português no atributo `[Migration(versao, "descrição")]`.
+
 Migrations atuais:
 
-| Versão | Descrição |
-|--------|-----------|
-| `20250101000000` | `InitialSetup` — cria a tabela `MigrationLog` |
-| `20250101000001` | `CreateAuthorsTable` — cria a tabela `Authors` |
+| Versão | Classe | Descrição |
+|--------|--------|-----------|
+| `20261218201835` | `InitialSetup` | Cria a tabela `MigrationLog` |
+| `20261218201836` | `CreateAuthorsTable` | Cria a tabela `Authors` |
 
 ## Endpoints
 

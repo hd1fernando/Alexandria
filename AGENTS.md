@@ -101,10 +101,20 @@ tests/
 
 ### Migrations
 - Usar **somente FluentMigrator** (não usar EF Core Migrations).
-- Um arquivo por mudança em `Migrations/`, nome `YYYYMMDDHHMMSS_Descricao.cs`, com `[Migration(YYYYMMDDHHMMSS)]`.
+- Antes de criar uma migration, capturar o timestamp UTC atual do sistema via bash:
+  ```bash
+  date -u +%Y%m%d%H%M%S
+  ```
+- Usar exatamente o valor capturado (14 dígitos) no nome do arquivo e no primeiro argumento de `[Migration]`: `Migrations/YYYYMMDDHHMMSS_Descricao.cs`.
+- O segundo argumento de `[Migration]` é obrigatório e deve conter, em português, a descrição do que a migration faz:
+  ```csharp
+  [Migration(20261218201835, "Cria a tabela MigrationLog")]
+  public class InitialSetup : Migration
+  ```
+- Nunca reutilizar o timestamp de exemplo; gerar um novo via bash para cada migration.
 - Sempre implementar `Up()` e `Down()`.
 - Manter nomes de tabelas/colunas/tipos alinhados ao mapeamento do `AlexandriaDbContext`.
-- Não editar migrations já aplicadas; criar uma nova migration.
+- Não editar migrations já aplicadas; criar uma nova migration. Exceção apenas para renumeração explícita acordada em fase inicial, seguida de recriação dos bancos locais.
 - Execução automática no startup é controlada por `Database:RunMigrationsOnStartup` (habilitada em `appsettings.Development.json`).
 
 ### Configuration, Extensions e Middleware
@@ -152,7 +162,7 @@ tests/
 
 1. Criar/ajustar entidade em `Data/Entities`.
 2. Atualizar `AlexandriaDbContext` (DbSet e mapeamento).
-3. Criar migration FluentMigrator (`Up`/`Down`) e validar aplicação no startup.
+3. Capturar o timestamp UTC via `date -u +%Y%m%d%H%M%S`, criar a migration FluentMigrator com `[Migration(timestamp, "descrição")]` (`Up`/`Down`) e validar a aplicação no startup.
 4. Criar interface e implementação do repositório.
 5. Criar interface e implementação do service.
 6. Criar DTOs com validações em `Models`.
