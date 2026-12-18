@@ -1,6 +1,8 @@
 using Alexandria.Configuration;
 using Alexandria.Data;
+using Alexandria.Data.Repositories;
 using Alexandria.Middleware;
+using Alexandria.Services.Authors;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +25,10 @@ builder.Services.AddDbContext<AlexandriaDbContext>(options =>
 
 // Configure FluentMigrator runner
 builder.Services.AddFluentMigrator(connectionString);
+
+// Register services and repositories
+builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<IAuthorService, AuthorService>();
 
 var app = builder.Build();
 
@@ -48,3 +54,5 @@ if (DatabaseConfig.IsMigrationEnabled(builder.Configuration))
 }
 
 app.Run();
+
+public partial class Program { }
