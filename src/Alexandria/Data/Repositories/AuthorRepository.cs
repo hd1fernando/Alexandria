@@ -1,4 +1,5 @@
 using Alexandria.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Alexandria.Data.Repositories;
 
@@ -16,5 +17,10 @@ public class AuthorRepository : IAuthorRepository
         _dbContext.Set<Author>().Add(author);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return author;
+    }
+
+    public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Author>().AnyAsync(a => a.Email == email, cancellationToken);
     }
 }

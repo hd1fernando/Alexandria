@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Alexandria.Exceptions;
 using Alexandria.Models;
 
 namespace Alexandria.Middleware;
@@ -37,6 +38,10 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (ValidationException ex)
+        {
+            await HandleValidationExceptionAsync(context, ex);
+        }
         catch (Exception ex)
         {
             _logger.LogError(
@@ -47,6 +52,28 @@ public class ExceptionHandlingMiddleware
 
             await HandleExceptionAsync(context);
         }
+    }
+
+    private static async Task HandleValidationExceptionAsync(HttpContext context, ValidationException exception)
+    {
+        if (context.Response.HasStarted)
+        {
+            return;
+        }
+
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        context.Response.ContentType = "application/json";
+
+        var response = new
+        {
+            title = "One or more validation errors occurred.",
+            status = StatusCodes.Status400BadRequest,
+            errors = exception.Errors
+        };
+
+        var json = JsonSerializer.Serialize(response, JsonOptions);
+        await context.Response.WriteAsync(json);
     }
 
     private static async Task HandleExceptionAsync(HttpContext context)

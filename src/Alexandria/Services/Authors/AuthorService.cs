@@ -1,6 +1,9 @@
 using Alexandria.Data.Entities;
 using Alexandria.Data.Repositories;
+using Alexandria.Exceptions;
 using Alexandria.Models;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Alexandria.Services.Authors;
 
@@ -15,15 +18,33 @@ public class AuthorService : IAuthorService
 
     public async Task<AuthorResponse> CreateAsync(CreateAuthorRequest request, CancellationToken cancellationToken)
     {
+        var email = request.Email!.Trim();
+
+        if (await _authorRepository.ExistsByEmailAsync(email, cancellationToken))
+        {
+            throw CreateDuplicateEmailException();
+        }
+
         var author = new Author
         {
             Name = request.Name!.Trim(),
-            Email = request.Email!.Trim(),
+            Email = email,
             Description = request.Description!,
             RegisteredAt = DateTimeOffset.UtcNow
         };
 
-        await _authorRepository.AddAsync(author, cancellationToken);
+        try
+        {
+            await _authorRepository.AddAsync(author, cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "UX_Authors_Email"
+        })
+        {
+            throw CreateDuplicateEmailException();
+        }
 
         return new AuthorResponse
         {
@@ -33,5 +54,10 @@ public class AuthorService : IAuthorService
             Description = author.Description,
             RegisteredAt = author.RegisteredAt
         };
+    }
+
+    private static ValidationException CreateDuplicateEmailException()
+    {
+        return new ValidationException("Email", "An author with this email already exists");
     }
 }

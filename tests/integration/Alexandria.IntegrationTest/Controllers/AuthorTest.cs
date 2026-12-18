@@ -65,6 +65,49 @@ public class AuthorTest : IClassFixture<IntegrationTestFixture>
         Assert.NotEqual(default, persisted.RegisteredAt);
     }
 
+    [Fact]
+    public async Task Create_WithDuplicateEmail_ShouldReturnBadRequestAndPersistOnlyOneAuthor()
+    {
+        var email = $"duplicate-{Guid.NewGuid():N}@example.com";
+        var firstRequest = new CreateAuthorRequest
+        {
+            Name = "First Author",
+            Email = email,
+            Description = "First author with the email."
+        };
+
+        var firstResponse = await _client.PostAsJsonAsync("api/authors", firstRequest);
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+
+        var duplicateRequest = new CreateAuthorRequest
+        {
+            Name = "Second Author",
+            Email = email,
+            Description = "Second author with the same email."
+        };
+
+        var response = await _client.PostAsJsonAsync("api/authors", duplicateRequest);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var content = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(content);
+
+        Assert.Equal(JsonValueKind.Object, document.RootElement.ValueKind);
+        Assert.True(document.RootElement.TryGetProperty("errors", out var errors));
+        Assert.True(errors.TryGetProperty("Email", out var emailErrors));
+        Assert.Equal(JsonValueKind.Array, emailErrors.ValueKind);
+        Assert.NotEmpty(emailErrors.EnumerateArray());
+        Assert.Equal("An author with this email already exists", emailErrors[0].GetString());
+
+        using var scope = _fixture.Factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AlexandriaDbContext>();
+        var authorsWithEmail = await dbContext.Set<Author>().Where(a => a.Email == email).ToListAsync();
+
+        Assert.Single(authorsWithEmail);
+        Assert.Equal(firstRequest.Name, authorsWithEmail[0].Name);
+    }
+
     [Theory]
     [MemberData(nameof(InvalidRequests))]
     public async Task Create_WithInvalidData_ShouldReturnBadRequest(CreateAuthorRequest request)
