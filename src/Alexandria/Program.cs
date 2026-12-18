@@ -3,6 +3,7 @@ using Alexandria.Data;
 using Alexandria.Data.Repositories;
 using Alexandria.Middleware;
 using Alexandria.Services.Authors;
+using Alexandria.Services.Categories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,8 @@ builder.Services.AddFluentMigrator(connectionString);
 // Register services and repositories
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<IAuthorService, AuthorService>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 var app = builder.Build();
 
