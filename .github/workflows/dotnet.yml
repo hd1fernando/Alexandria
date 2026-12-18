@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Alexandria.sln
+
+      - name: Verify formatting
+        run: dotnet format Alexandria.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Alexandria.sln --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test Alexandria.sln --no-build --configuration Release --verbosity normal

@@ -2,7 +2,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 
-# Copia apenas o csproj e restaura dependências em uma camada separada
+# Copia propriedades de build e o csproj, e restaura dependências em uma camada separada
+COPY ["Directory.Build.props", "."]
 COPY ["src/Alexandria/Alexandria.csproj", "src/Alexandria/"]
 RUN dotnet restore "src/Alexandria/Alexandria.csproj"
 

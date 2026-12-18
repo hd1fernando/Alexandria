@@ -3,8 +3,6 @@
   <PropertyGroup>
     <!-- NOTE: .NET 11 SDK is not yet available. Using .NET 10 (latest available) instead. -->
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
   </PropertyGroup>
 
