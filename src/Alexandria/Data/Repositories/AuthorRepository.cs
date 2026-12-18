@@ -13,7 +13,7 @@ public class AuthorRepository : IAuthorRepository
 
     public async Task<Author> AddAsync(Author author, CancellationToken cancellationToken)
     {
-        _dbContext.Authors.Add(author);
+        _dbContext.Set<Author>().Add(author);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return author;
     }

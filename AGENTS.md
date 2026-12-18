@@ -53,6 +53,7 @@ src/
     │   └── Authors/          # Interfaces e implementações de serviços
     ├── Data/
     │   ├── Entities/         # Entidades de domínio/persistência
+    │   ├── Mappers/          # Mapeamentos EF Core (IEntityTypeConfiguration)
     │   ├── Repositories/     # Interfaces e implementações de repositórios
     │   └── AlexandriaDbContext.cs
     ├── Migrations/           # Migrations FluentMigrator
@@ -95,9 +96,15 @@ tests/
 - Entidades em `Data/Entities/`.
 - Interfaces `I<Recurso>Repository` e implementações em `Data/Repositories/`.
 - Acesso a dados somente via repositórios, com métodos assíncronos e `CancellationToken`.
-- Mapeamento EF Core explícito no `AlexandriaDbContext` (tabela, chave, obrigatoriedade, tamanhos).
 - Identificadores no PostgreSQL mantêm PascalCase entre aspas (ex.: tabela `"Authors"`, colunas `"Id"`, `"Name"`).
 - Timestamps UTC devem usar `timestamp with time zone` (`timestamptz`) no banco e `DateTimeOffset` no código.
+
+### Mappers
+- Cada entidade deve ter um mapper próprio em `Data/Mappers/<Entidade>Mapper.cs` (ex.: `AuthorMapper.cs`).
+- Os mappers devem implementar `IEntityTypeConfiguration<T>` e configurar o modelo em `Configure(EntityTypeBuilder<T> builder)`.
+- Configurar explicitamente no mapper tabela, chave, propriedades, obrigatoriedade, tamanhos e tipos; não colocar mapeamentos inline no `AlexandriaDbContext`.
+- `AlexandriaDbContext` não deve declarar `DbSet<T>`; em `OnModelCreating`, deve apenas chamar `modelBuilder.ApplyConfigurationsFromAssembly(typeof(AlexandriaDbContext).Assembly)` para descobrir os mappers do assembly.
+- Repositórios devem acessar entidades via `_dbContext.Set<T>()`.
 
 ### Migrations
 - Usar **somente FluentMigrator** (não usar EF Core Migrations).
@@ -161,7 +168,7 @@ tests/
 ## Checklist para adicionar uma funcionalidade
 
 1. Criar/ajustar entidade em `Data/Entities`.
-2. Atualizar `AlexandriaDbContext` (DbSet e mapeamento).
+2. Criar/atualizar `Data/Mappers/<Entidade>Mapper.cs` herdando `IEntityTypeConfiguration<T>`; não adicionar `DbSet` nem mapeamento inline no `AlexandriaDbContext` (os mappers são descobertos via `ApplyConfigurationsFromAssembly`).
 3. Capturar o timestamp UTC via `date -u +%Y%m%d%H%M%S`, criar a migration FluentMigrator com `[Migration(timestamp, "descrição")]` (`Up`/`Down`) e validar a aplicação no startup.
 4. Criar interface e implementação do repositório.
 5. Criar interface e implementação do service.

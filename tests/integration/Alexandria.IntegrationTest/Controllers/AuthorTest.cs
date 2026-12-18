@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Alexandria.Data;
+using Alexandria.Data.Entities;
 using Alexandria.IntegrationTest.Configurations;
 using Alexandria.Models;
 using Microsoft.EntityFrameworkCore;
@@ -55,7 +56,7 @@ public class AuthorTest : IClassFixture<IntegrationTestFixture>
 
         using var scope = _fixture.Factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AlexandriaDbContext>();
-        var persisted = await dbContext.Authors.SingleOrDefaultAsync(a => a.Id == body.Data.Id);
+        var persisted = await dbContext.Set<Author>().SingleOrDefaultAsync(a => a.Id == body.Data.Id);
 
         Assert.NotNull(persisted);
         Assert.Equal(request.Name, persisted!.Name);

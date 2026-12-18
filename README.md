@@ -29,6 +29,7 @@ Alexandria/
 │       ├── Services/             # Lógica de negócio (ex.: Services/Authors)
 │       ├── Data/
 │       │   ├── Entities/         # Entidades
+│       │   ├── Mappers/          # Mapeamentos EF Core (IEntityTypeConfiguration)
 │       │   ├── Repositories/     # Repositórios
 │       │   └── AlexandriaDbContext.cs
 │       ├── Migrations/           # Migrations FluentMigrator
