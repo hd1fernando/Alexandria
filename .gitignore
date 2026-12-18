@@ -1,0 +1,62 @@
+# .NET build outputs
+bin/
+obj/
+out/
+publish/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# IDE and editor
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test results and coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Environment and secrets
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ReSharper
+_ReSharper*/
+*.DotSettings.user
+
+# Kiro local state
+.kiro/specs/**/.config.kiro

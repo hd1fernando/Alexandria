@@ -1,0 +1,50 @@
+using Alexandria.Configuration;
+using Alexandria.Data;
+using Alexandria.Middleware;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Logging básico usando o logger nativo do .NET
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+
+// Controllers e documentação Swagger/OpenAPI
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Get connection string with environment variable substitution
+var connectionString = DatabaseConfig.GetConnectionString(builder.Configuration);
+
+// Configure DbContext with PostgreSQL
+builder.Services.AddDbContext<AlexandriaDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Configure FluentMigrator runner
+builder.Services.AddFluentMigrator(connectionString);
+
+var app = builder.Build();
+
+// Middleware global de tratamento de exceções
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.MapControllers();
+
+// Run migrations on startup if configured
+if (DatabaseConfig.IsMigrationEnabled(builder.Configuration))
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    DatabaseConfig.RunMigrations(app.Services, logger);
+}
+
+app.Run();

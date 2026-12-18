@@ -1,0 +1,60 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE and Editor
+.vs
+.vscode
+.idea
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+**/bin
+**/obj
+**/out
+**/publish
+
+# Docker files (not needed inside image)
+Dockerfile*
+docker-compose*
+.dockerignore
+.docker
+
+# Documentation
+*.md
+README*
+LICENSE
+
+# Node modules (if any frontend assets)
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Test results
+TestResults
+*.trx
+*.coverage
+
+# NuGet
+.nuget
+packages
+*.nupkg
+*.snupkg
+
+# Environment and secrets
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Kiro specs
+.kiro

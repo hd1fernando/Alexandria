@@ -1,0 +1,6 @@
+@Alexandria_HostAddress = http://localhost:5267
+
+GET {{Alexandria_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

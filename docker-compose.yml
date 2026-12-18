@@ -1,0 +1,50 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - POSTGRES_HOST=postgres
+      - POSTGRES_DB=alexandria
+      - POSTGRES_USER=alexandria_user
+      - POSTGRES_PASSWORD=alexandria_pass
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=alexandria;Username=alexandria_user;Password=alexandria_pass
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - alexandria-network
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=alexandria
+      - POSTGRES_USER=alexandria_user
+      - POSTGRES_PASSWORD=alexandria_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alexandria_user -d alexandria"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - alexandria-network
+
+volumes:
+  postgres_data:
+
+networks:
+  alexandria-network:
+    driver: bridge
