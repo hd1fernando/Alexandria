@@ -15,6 +15,19 @@ public class BookController : ControllerBase
         _bookService = bookService;
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetAllAsync(CancellationToken cancellationToken)
+    {
+        var books = await _bookService.GetAllAsync(cancellationToken);
+
+        return Ok(new ApiResponse<IReadOnlyList<BookListItemResponse>>
+        {
+            Success = true,
+            Data = books,
+            Message = "Books retrieved successfully"
+        });
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateAsync(
         [FromBody] CreateBookRequest request,

@@ -28,4 +28,12 @@ public class BookRepository : IBookRepository
     {
         return _dbContext.Set<Book>().AnyAsync(b => b.Isbn == isbn, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return await _dbContext.Set<Book>()
+            .AsNoTracking()
+            .OrderBy(b => b.Title)
+            .ToListAsync(cancellationToken);
+    }
 }

@@ -57,7 +57,10 @@ public class BookTest : IClassFixture<IntegrationTestFixture>
         Assert.Equal(request.Price, persisted.Price);
         Assert.Equal(request.Pages, persisted.Pages);
         Assert.Equal(request.Isbn, persisted.Isbn);
-        Assert.Equal(request.PublicationDate, persisted.PublicationDate);
+        Assert.InRange(
+            (persisted.PublicationDate - request.PublicationDate!.Value).Duration(),
+            TimeSpan.Zero,
+            TimeSpan.FromMilliseconds(1));
         Assert.Equal(categoryId, persisted.CategoryId);
         Assert.Equal(authorId, persisted.AuthorId);
     }

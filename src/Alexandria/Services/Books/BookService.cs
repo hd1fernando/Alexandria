@@ -110,6 +110,19 @@ public class BookService : IBookService
         };
     }
 
+    public async Task<IReadOnlyList<BookListItemResponse>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        var books = await _bookRepository.GetAllAsync(cancellationToken);
+
+        return books
+            .Select(book => new BookListItemResponse
+            {
+                Id = book.Id,
+                Title = book.Title
+            })
+            .ToList();
+    }
+
     private static bool IsUniqueViolation(DbUpdateException exception, string constraintName)
     {
         return exception.InnerException is PostgresException
