@@ -23,4 +23,9 @@ public class AuthorRepository : IAuthorRepository
     {
         return _dbContext.Set<Author>().AnyAsync(a => a.Email == email, cancellationToken);
     }
+
+    public Task<bool> ExistsByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Author>().AnyAsync(a => a.Id == id, cancellationToken);
+    }
 }

@@ -3,6 +3,7 @@ using Alexandria.Data;
 using Alexandria.Data.Repositories;
 using Alexandria.Middleware;
 using Alexandria.Services.Authors;
+using Alexandria.Services.Books;
 using Alexandria.Services.Categories;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,6 +33,8 @@ builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<IAuthorService, AuthorService>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IBookService, BookService>();
 
 var app = builder.Build();
 

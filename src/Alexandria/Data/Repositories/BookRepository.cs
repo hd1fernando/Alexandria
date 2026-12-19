@@ -1,0 +1,31 @@
+using Alexandria.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Alexandria.Data.Repositories;
+
+public class BookRepository : IBookRepository
+{
+    private readonly AlexandriaDbContext _dbContext;
+
+    public BookRepository(AlexandriaDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    public async Task<Book> AddAsync(Book book, CancellationToken cancellationToken)
+    {
+        _dbContext.Set<Book>().Add(book);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return book;
+    }
+
+    public Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Book>().AnyAsync(b => b.Title == title, cancellationToken);
+    }
+
+    public Task<bool> ExistsByIsbnAsync(string isbn, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Book>().AnyAsync(b => b.Isbn == isbn, cancellationToken);
+    }
+}

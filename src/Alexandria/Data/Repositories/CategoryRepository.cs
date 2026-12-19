@@ -23,4 +23,9 @@ public class CategoryRepository : ICategoryRepository
     {
         return _dbContext.Set<Category>().AnyAsync(c => c.Name == name, cancellationToken);
     }
+
+    public Task<bool> ExistsByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Category>().AnyAsync(c => c.Id == id, cancellationToken);
+    }
 }
