@@ -6,6 +6,7 @@ using Alexandria.Services.Authors;
 using Alexandria.Services.Books;
 using Alexandria.Services.Categories;
 using Alexandria.Services.Countries;
+using Alexandria.Services.Purchases;
 using Alexandria.Services.States;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,7 @@ builder.Services.AddScoped<ICountryRepository, CountryRepository>();
 builder.Services.AddScoped<ICountryService, CountryService>();
 builder.Services.AddScoped<IStateRepository, StateRepository>();
 builder.Services.AddScoped<IStateService, StateService>();
+builder.Services.AddScoped<IPurchaseService, PurchaseService>();
 
 var app = builder.Build();
 
