@@ -203,6 +203,18 @@ public class PurchaseService : IPurchaseService
 
         await _purchaseRepository.AddAsync(purchase, cancellationToken);
 
+        return ToResponse(purchase);
+    }
+
+    public async Task<PurchaseCreatedResponse?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        var purchase = await _purchaseRepository.GetByIdAsync(id, cancellationToken);
+
+        return purchase is null ? null : ToResponse(purchase);
+    }
+
+    private static PurchaseCreatedResponse ToResponse(Purchase purchase)
+    {
         return new PurchaseCreatedResponse
         {
             Id = purchase.Id,

@@ -264,6 +264,116 @@ public class PurchaseCouponTest : IClassFixture<IntegrationTestFixture>
         Assert.Null(persisted.FinalTotal);
     }
 
+    [Fact]
+    public async Task GetById_WithPurchaseWithoutCoupon_ShouldReturnOkWithNullCouponFields()
+    {
+        var countryId = await CreateCountryAsync();
+        var book = await CreateBookAsync(20m);
+        var request = CreateValidFinalRequest(
+            countryId,
+            book.Id,
+            quantity: 1,
+            total: 20m);
+        var created = await CreatePurchaseAsync(request);
+
+        var response = await _client.GetAsync($"api/purchases/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var content = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(content);
+        var root = document.RootElement;
+
+        Assert.True(root.GetProperty("success").GetBoolean());
+        Assert.Equal("Purchase retrieved successfully", root.GetProperty("message").GetString());
+
+        var data = root.GetProperty("data");
+        Assert.Equal(created.Id, data.GetProperty("id").GetInt64());
+        Assert.Equal("Initiated", data.GetProperty("status").GetString());
+        Assert.Equal(20m, data.GetProperty("total").GetDecimal());
+        Assert.True(data.TryGetProperty("couponApplied", out var couponApplied));
+        Assert.False(couponApplied.GetBoolean());
+        Assert.True(data.TryGetProperty("finalTotal", out var finalTotal));
+        Assert.Equal(JsonValueKind.Null, finalTotal.ValueKind);
+        Assert.True(data.TryGetProperty("coupon", out var coupon));
+        Assert.Equal(JsonValueKind.Null, coupon.ValueKind);
+
+        var items = data.GetProperty("items");
+        Assert.Equal(1, items.GetArrayLength());
+        Assert.Equal(book.Id, items[0].GetProperty("bookId").GetInt64());
+        Assert.Equal(1, items[0].GetProperty("quantity").GetInt32());
+        Assert.Equal(20m, items[0].GetProperty("unitPrice").GetDecimal());
+    }
+
+    [Fact]
+    public async Task GetById_WithPurchaseWithCoupon_ShouldReturnOriginalAndFinalTotals()
+    {
+        var countryId = await CreateCountryAsync();
+        var book = await CreateBookAsync(20m);
+        var code = $"Details Coupon {Guid.NewGuid():N}";
+        var expirationDate = FutureDate();
+        var coupon = await CreateCouponAsync(code, 10m, expirationDate);
+        var request = CreateValidFinalRequest(
+            countryId,
+            book.Id,
+            quantity: 2,
+            total: 40m,
+            couponCode: code);
+        var created = await CreatePurchaseAsync(request);
+
+        var response = await _client.GetAsync($"api/purchases/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<PurchaseCreatedResponse>>();
+        Assert.NotNull(body);
+        Assert.True(body!.Success);
+        Assert.Equal("Purchase retrieved successfully", body.Message);
+        Assert.NotNull(body.Data);
+
+        var purchase = body.Data!;
+        Assert.Equal(created.Id, purchase.Id);
+        Assert.Equal("Initiated", purchase.Status);
+        Assert.Equal(40m, purchase.Total);
+        Assert.True(purchase.CouponApplied);
+        Assert.Equal(36m, purchase.FinalTotal);
+        Assert.NotNull(purchase.Coupon);
+        Assert.Equal(coupon.Id, purchase.Coupon!.Id);
+        Assert.Equal(code, purchase.Coupon.Code);
+        Assert.Equal(10m, purchase.Coupon.DiscountPercentage);
+        Assert.Equal(expirationDate, purchase.Coupon.ExpirationDate);
+        Assert.Single(purchase.Items);
+        Assert.Equal(book.Id, purchase.Items[0].BookId);
+        Assert.Equal(2, purchase.Items[0].Quantity);
+        Assert.Equal(20m, purchase.Items[0].UnitPrice);
+    }
+
+    [Fact]
+    public async Task GetById_WithUnknownId_ShouldReturnNotFound()
+    {
+        var response = await _client.GetAsync("api/purchases/999999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(body);
+        Assert.False(body!.Success);
+        Assert.Equal("Purchase not found", body.Message);
+        Assert.Null(body.Data);
+    }
+
+    private async Task<PurchaseCreatedResponse> CreatePurchaseAsync(FinalizePurchaseRequest request)
+    {
+        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<PurchaseCreatedResponse>>();
+        Assert.NotNull(body);
+        Assert.NotNull(body!.Data);
+
+        return body.Data!;
+    }
+
     private async Task<long> CreateCountryAsync()
     {
         var response = await _client.PostAsJsonAsync("api/countries", new CreateCountryRequest

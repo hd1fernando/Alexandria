@@ -18,4 +18,12 @@ public class PurchaseRepository : IPurchaseRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
         return purchase;
     }
+
+    public Task<Purchase?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Purchase>()
+            .AsNoTracking()
+            .Include(p => p.Items)
+            .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+    }
 }

@@ -44,4 +44,26 @@ public class PurchaseController : ControllerBase
             Message = "Purchase partially generated successfully"
         });
     }
+
+    [HttpGet("{id:long}")]
+    public async Task<IActionResult> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        var purchase = await _purchaseService.GetByIdAsync(id, cancellationToken);
+
+        if (purchase is null)
+        {
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Purchase not found"
+            });
+        }
+
+        return Ok(new ApiResponse<PurchaseCreatedResponse>
+        {
+            Success = true,
+            Data = purchase,
+            Message = "Purchase retrieved successfully"
+        });
+    }
 }
