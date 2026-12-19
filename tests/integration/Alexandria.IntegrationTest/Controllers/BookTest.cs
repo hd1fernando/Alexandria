@@ -158,6 +158,58 @@ public class BookTest : IClassFixture<IntegrationTestFixture>
         Assert.Equal("A book with this ISBN already exists", isbnErrors[0].GetString());
     }
 
+    [Fact]
+    public async Task GetById_WithExistingBook_ShouldReturnOkWithBookDetails()
+    {
+        var (authorId, categoryId) = await CreateDependenciesAsync();
+        var request = CreateValidRequest(authorId, categoryId);
+
+        var createResponse = await _client.PostAsJsonAsync("api/books", request);
+        Assert.Equal(HttpStatusCode.OK, createResponse.StatusCode);
+
+        var created = await createResponse.Content.ReadFromJsonAsync<ApiResponse<BookResponse>>();
+        Assert.NotNull(created);
+        Assert.NotNull(created!.Data);
+        var bookId = created.Data!.Id;
+
+        var response = await _client.GetAsync($"api/books/{bookId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<BookResponse>>();
+        Assert.NotNull(body);
+        Assert.True(body!.Success);
+        Assert.Equal("Book retrieved successfully", body.Message);
+        Assert.NotNull(body.Data);
+        Assert.Equal(bookId, body.Data!.Id);
+        Assert.Equal(request.Title, body.Data.Title);
+        Assert.Equal(request.Summary, body.Data.Summary);
+        Assert.Equal(request.TableOfContents, body.Data.TableOfContents);
+        Assert.Equal(request.Price, body.Data.Price);
+        Assert.Equal(request.Pages, body.Data.Pages);
+        Assert.Equal(request.Isbn, body.Data.Isbn);
+        Assert.InRange(
+            (body.Data.PublicationDate - request.PublicationDate!.Value).Duration(),
+            TimeSpan.Zero,
+            TimeSpan.FromMilliseconds(1));
+        Assert.Equal(categoryId, body.Data.CategoryId);
+        Assert.Equal(authorId, body.Data.AuthorId);
+    }
+
+    [Fact]
+    public async Task GetById_WithUnknownId_ShouldReturnNotFound()
+    {
+        var response = await _client.GetAsync("api/books/999999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<ApiResponse<object>>();
+        Assert.NotNull(body);
+        Assert.False(body!.Success);
+        Assert.Equal("Book not found", body.Message);
+        Assert.Null(body.Data);
+    }
+
     private async Task<(long AuthorId, long CategoryId)> CreateDependenciesAsync()
     {
         using var scope = _fixture.Factory.Services.CreateScope();

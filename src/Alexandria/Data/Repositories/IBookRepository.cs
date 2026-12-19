@@ -8,4 +8,5 @@ public interface IBookRepository
     Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken);
     Task<bool> ExistsByIsbnAsync(string isbn, CancellationToken cancellationToken);
     Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken cancellationToken);
+    Task<Book?> GetByIdAsync(long id, CancellationToken cancellationToken);
 }

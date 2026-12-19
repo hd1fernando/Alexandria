@@ -95,19 +95,7 @@ public class BookService : IBookService
             throw new ValidationException("Isbn", "A book with this ISBN already exists");
         }
 
-        return new BookResponse
-        {
-            Id = book.Id,
-            Title = book.Title,
-            Summary = book.Summary,
-            TableOfContents = book.TableOfContents,
-            Price = book.Price,
-            Pages = book.Pages,
-            Isbn = book.Isbn,
-            PublicationDate = book.PublicationDate,
-            CategoryId = book.CategoryId,
-            AuthorId = book.AuthorId
-        };
+        return ToResponse(book);
     }
 
     public async Task<IReadOnlyList<BookListItemResponse>> GetAllAsync(CancellationToken cancellationToken)
@@ -121,6 +109,30 @@ public class BookService : IBookService
                 Title = book.Title
             })
             .ToList();
+    }
+
+    public async Task<BookResponse?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        var book = await _bookRepository.GetByIdAsync(id, cancellationToken);
+
+        return book is null ? null : ToResponse(book);
+    }
+
+    private static BookResponse ToResponse(Book book)
+    {
+        return new BookResponse
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Summary = book.Summary,
+            TableOfContents = book.TableOfContents,
+            Price = book.Price,
+            Pages = book.Pages,
+            Isbn = book.Isbn,
+            PublicationDate = book.PublicationDate,
+            CategoryId = book.CategoryId,
+            AuthorId = book.AuthorId
+        };
     }
 
     private static bool IsUniqueViolation(DbUpdateException exception, string constraintName)

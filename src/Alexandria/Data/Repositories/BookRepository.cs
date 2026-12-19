@@ -36,4 +36,11 @@ public class BookRepository : IBookRepository
             .OrderBy(b => b.Title)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<Book?> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Book>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(b => b.Id == id, cancellationToken);
+    }
 }

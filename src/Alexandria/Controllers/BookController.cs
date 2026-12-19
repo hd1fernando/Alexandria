@@ -28,6 +28,28 @@ public class BookController : ControllerBase
         });
     }
 
+    [HttpGet("{id:long}")]
+    public async Task<IActionResult> GetByIdAsync(long id, CancellationToken cancellationToken)
+    {
+        var book = await _bookService.GetByIdAsync(id, cancellationToken);
+
+        if (book is null)
+        {
+            return NotFound(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Book not found"
+            });
+        }
+
+        return Ok(new ApiResponse<BookResponse>
+        {
+            Success = true,
+            Data = book,
+            Message = "Book retrieved successfully"
+        });
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateAsync(
         [FromBody] CreateBookRequest request,
