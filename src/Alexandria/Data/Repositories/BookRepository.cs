@@ -43,4 +43,16 @@ public class BookRepository : IBookRepository
             .AsNoTracking()
             .SingleOrDefaultAsync(b => b.Id == id, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Book>> GetByIdsAsync(
+        IEnumerable<long> ids,
+        CancellationToken cancellationToken)
+    {
+        var bookIds = ids.Distinct().ToList();
+
+        return await _dbContext.Set<Book>()
+            .AsNoTracking()
+            .Where(b => bookIds.Contains(b.Id))
+            .ToListAsync(cancellationToken);
+    }
 }

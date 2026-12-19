@@ -30,7 +30,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
         request.PhoneNumber = "  +5511999999999  ";
         request.ZipCode = "  01001-000  ";
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -67,7 +67,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
         var request = CreateValidRequest(countryId, stateId);
         request.Document = document;
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -94,7 +94,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
         var request = CreateValidRequest(countryId);
         request.Document = document;
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -136,7 +136,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
 
         foreach (var (request, field) in cases)
         {
-            var response = await _client.PostAsJsonAsync("api/purchases", request);
+            var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -153,7 +153,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
     {
         var request = CreateValidRequest(999_999_999);
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -173,7 +173,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
         var request = CreateValidRequest(countryId);
         request.StateId = null;
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -194,7 +194,7 @@ public class PurchaseTest : IClassFixture<IntegrationTestFixture>
         await CreateStateAsync(secondCountryId);
         var request = CreateValidRequest(secondCountryId, firstStateId);
 
-        var response = await _client.PostAsJsonAsync("api/purchases", request);
+        var response = await _client.PostAsJsonAsync("api/purchases/preview", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 

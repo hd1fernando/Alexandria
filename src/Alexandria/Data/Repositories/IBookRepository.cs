@@ -9,4 +9,5 @@ public interface IBookRepository
     Task<bool> ExistsByIsbnAsync(string isbn, CancellationToken cancellationToken);
     Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken cancellationToken);
     Task<Book?> GetByIdAsync(long id, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Book>> GetByIdsAsync(IEnumerable<long> ids, CancellationToken cancellationToken);
 }

@@ -4,5 +4,6 @@ namespace Alexandria.Services.Purchases;
 
 public interface IPurchaseService
 {
-    Task<PurchaseResponse> CreateAsync(CreatePurchaseRequest request, CancellationToken cancellationToken);
+    Task<PurchaseResponse> PreviewAsync(CreatePurchaseRequest request, CancellationToken cancellationToken);
+    Task<PurchaseCreatedResponse> CreateAsync(FinalizePurchaseRequest request, CancellationToken cancellationToken);
 }
