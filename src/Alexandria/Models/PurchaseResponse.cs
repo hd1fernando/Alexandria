@@ -14,4 +14,6 @@ public class PurchaseResponse
     public long? StateId { get; init; }
     public string PhoneNumber { get; init; } = string.Empty;
     public string ZipCode { get; init; } = string.Empty;
+    public bool CouponApplied { get; init; }
+    public PurchaseCouponResponse? Coupon { get; init; }
 }

@@ -16,5 +16,8 @@ public class PurchaseCreatedResponse
     public string PhoneNumber { get; init; } = string.Empty;
     public string ZipCode { get; init; } = string.Empty;
     public decimal Total { get; init; }
+    public bool CouponApplied { get; init; }
+    public decimal? FinalTotal { get; init; }
+    public PurchaseCouponResponse? Coupon { get; init; }
     public List<PurchaseItemResponse> Items { get; init; } = [];
 }

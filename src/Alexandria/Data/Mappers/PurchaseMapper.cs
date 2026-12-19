@@ -22,6 +22,9 @@ public class PurchaseMapper : IEntityTypeConfiguration<Purchase>
         builder.Property(p => p.PhoneNumber).IsRequired();
         builder.Property(p => p.ZipCode).IsRequired();
         builder.Property(p => p.Total).IsRequired().HasPrecision(18, 2);
+        builder.Property(p => p.CouponDiscountPercentage).HasPrecision(18, 2);
+        builder.Property(p => p.CouponExpirationDate).HasColumnType("timestamp with time zone");
+        builder.Property(p => p.FinalTotal).HasPrecision(18, 2);
         builder.Property(p => p.CreatedAt).IsRequired().HasColumnType("timestamp with time zone");
         builder.HasOne(p => p.Country)
             .WithMany()
@@ -30,6 +33,10 @@ public class PurchaseMapper : IEntityTypeConfiguration<Purchase>
         builder.HasOne(p => p.State)
             .WithMany()
             .HasForeignKey(p => p.StateId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(p => p.Coupon)
+            .WithMany()
+            .HasForeignKey(p => p.CouponId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(p => p.Items)
             .WithOne(i => i.Purchase)

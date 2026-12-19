@@ -11,17 +11,20 @@ public class PurchaseService : IPurchaseService
     private readonly IStateRepository _stateRepository;
     private readonly IBookRepository _bookRepository;
     private readonly IPurchaseRepository _purchaseRepository;
+    private readonly ICouponRepository _couponRepository;
 
     public PurchaseService(
         ICountryRepository countryRepository,
         IStateRepository stateRepository,
         IBookRepository bookRepository,
-        IPurchaseRepository purchaseRepository)
+        IPurchaseRepository purchaseRepository,
+        ICouponRepository couponRepository)
     {
         _countryRepository = countryRepository;
         _stateRepository = stateRepository;
         _bookRepository = bookRepository;
         _purchaseRepository = purchaseRepository;
+        _couponRepository = couponRepository;
     }
 
     public async Task<PurchaseResponse> PreviewAsync(
@@ -29,6 +32,7 @@ public class PurchaseService : IPurchaseService
         CancellationToken cancellationToken)
     {
         var (errors, profile) = await ValidateProfileAsync(request, cancellationToken);
+        var coupon = await ValidateCouponAsync(request.CouponCode, errors, cancellationToken);
 
         if (errors.Count > 0)
         {
@@ -48,7 +52,9 @@ public class PurchaseService : IPurchaseService
             CountryId = profile.CountryId,
             StateId = profile.StateId,
             PhoneNumber = profile.PhoneNumber,
-            ZipCode = profile.ZipCode
+            ZipCode = profile.ZipCode,
+            CouponApplied = coupon is not null,
+            Coupon = coupon is null ? null : MapCoupon(coupon)
         };
     }
 
@@ -57,6 +63,7 @@ public class PurchaseService : IPurchaseService
         CancellationToken cancellationToken)
     {
         var (errors, profile) = await ValidateProfileAsync(request, cancellationToken);
+        var coupon = await ValidateCouponAsync(request.CouponCode, errors, cancellationToken);
 
         var cart = request.Cart;
         var cartItems = new List<PurchaseCartItemRequest>();
@@ -142,10 +149,18 @@ public class PurchaseService : IPurchaseService
                 && booksById.ContainsKey(item.BookId.Value))
             .Sum(item => booksById[item.BookId!.Value].Price * item.Quantity!.Value);
 
+        var finalTotal = coupon is null
+            ? (decimal?)null
+            : CalculateFinalTotal(calculatedTotal, coupon.DiscountPercentage);
+
+        var matchesSentTotal = sentTotal.HasValue
+            && (sentTotal.Value == calculatedTotal
+                || (finalTotal.HasValue && sentTotal.Value == finalTotal.Value));
+
         if (!hasItemErrors
             && sentTotal.HasValue
             && sentTotal.Value > 0
-            && sentTotal.Value != calculatedTotal)
+            && !matchesSentTotal)
         {
             errors["Cart.Total"] = ["Cart total must match the calculated total"];
         }
@@ -170,6 +185,11 @@ public class PurchaseService : IPurchaseService
             PhoneNumber = profile.PhoneNumber,
             ZipCode = profile.ZipCode,
             Total = calculatedTotal,
+            CouponId = coupon?.Id,
+            CouponCode = coupon?.Code,
+            CouponDiscountPercentage = coupon?.DiscountPercentage,
+            CouponExpirationDate = coupon?.ExpirationDate,
+            FinalTotal = finalTotal,
             CreatedAt = DateTimeOffset.UtcNow,
             Items = cartItems
                 .Select(item => new PurchaseItem
@@ -199,6 +219,9 @@ public class PurchaseService : IPurchaseService
             PhoneNumber = purchase.PhoneNumber,
             ZipCode = purchase.ZipCode,
             Total = purchase.Total,
+            CouponApplied = purchase.CouponId.HasValue,
+            FinalTotal = purchase.FinalTotal,
+            Coupon = MapCoupon(purchase),
             Items = purchase.Items
                 .Select(item => new PurchaseItemResponse
                 {
@@ -256,6 +279,68 @@ public class PurchaseService : IPurchaseService
             request.ZipCode!.Trim());
 
         return (errors, profile);
+    }
+
+    private async Task<Coupon?> ValidateCouponAsync(
+        string? couponCode,
+        Dictionary<string, string[]> errors,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(couponCode))
+        {
+            return null;
+        }
+
+        var coupon = await _couponRepository.GetByCodeAsync(couponCode.Trim(), cancellationToken);
+
+        if (coupon is null)
+        {
+            errors["CouponCode"] = ["Coupon does not exist"];
+            return null;
+        }
+
+        if (coupon.ExpirationDate <= DateTimeOffset.UtcNow)
+        {
+            errors["CouponCode"] = ["Coupon has expired"];
+            return null;
+        }
+
+        return coupon;
+    }
+
+    private static decimal CalculateFinalTotal(decimal total, decimal discountPercentage)
+    {
+        return decimal.Round(total * (100m - discountPercentage) / 100m, 2, MidpointRounding.AwayFromZero);
+    }
+
+    private static PurchaseCouponResponse MapCoupon(Coupon coupon)
+    {
+        return new PurchaseCouponResponse
+        {
+            Id = coupon.Id,
+            Code = coupon.Code,
+            DiscountPercentage = coupon.DiscountPercentage,
+            ExpirationDate = coupon.ExpirationDate
+        };
+    }
+
+    private static PurchaseCouponResponse? MapCoupon(Purchase purchase)
+    {
+        if (!purchase.CouponId.HasValue
+            || purchase.CouponCode is null
+            || !purchase.CouponDiscountPercentage.HasValue
+            || !purchase.CouponExpirationDate.HasValue)
+        {
+            return null;
+        }
+
+        return new PurchaseCouponResponse
+        {
+            Id = purchase.CouponId.Value,
+            Code = purchase.CouponCode,
+            DiscountPercentage = purchase.CouponDiscountPercentage.Value,
+            ExpirationDate = purchase.CouponExpirationDate.Value
+        };
     }
 
     private sealed record PurchaseProfile(

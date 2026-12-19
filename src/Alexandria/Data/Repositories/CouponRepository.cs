@@ -23,4 +23,11 @@ public class CouponRepository : ICouponRepository
     {
         return _dbContext.Set<Coupon>().AnyAsync(c => c.Code == code, cancellationToken);
     }
+
+    public Task<Coupon?> GetByCodeAsync(string code, CancellationToken cancellationToken)
+    {
+        return _dbContext.Set<Coupon>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(c => c.Code == code, cancellationToken);
+    }
 }

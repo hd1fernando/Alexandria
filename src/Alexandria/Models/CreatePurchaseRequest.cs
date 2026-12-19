@@ -36,4 +36,6 @@ public class CreatePurchaseRequest
 
     [Required(ErrorMessage = "ZIP code is required")]
     public string? ZipCode { get; set; }
+
+    public string? CouponCode { get; set; }
 }

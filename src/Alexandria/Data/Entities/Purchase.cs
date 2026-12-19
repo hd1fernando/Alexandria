@@ -16,8 +16,14 @@ public class Purchase
     public string PhoneNumber { get; set; } = string.Empty;
     public string ZipCode { get; set; } = string.Empty;
     public decimal Total { get; set; }
+    public long? CouponId { get; set; }
+    public string? CouponCode { get; set; }
+    public decimal? CouponDiscountPercentage { get; set; }
+    public DateTimeOffset? CouponExpirationDate { get; set; }
+    public decimal? FinalTotal { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Country Country { get; set; } = null!;
     public State? State { get; set; }
+    public Coupon? Coupon { get; set; }
     public List<PurchaseItem> Items { get; set; } = [];
 }
